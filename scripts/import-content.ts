@@ -35,9 +35,20 @@ interface GeneratedExercise {
   data: Prisma.InputJsonValue;
 }
 
+// Both source datasets are gated ("auto" approval): the rows API returns 401
+// unless the request carries a token from an account that accepted their terms.
+const HF_TOKEN = process.env.HF_TOKEN?.trim();
+
 async function fetchRows(dataset: string, config: string, offset: number, length: number) {
   const url = `https://datasets-server.huggingface.co/rows?dataset=${encodeURIComponent(dataset)}&config=${config}&split=train&offset=${offset}&length=${length}`;
-  const res = await fetch(url);
+  const res = await fetch(url, HF_TOKEN ? { headers: { Authorization: `Bearer ${HF_TOKEN}` } } : undefined);
+  if (res.status === 401 || res.status === 403) {
+    throw new Error(
+      HF_TOKEN
+        ? `HF API error: ${res.status} for gated dataset ${dataset}; accept its terms on huggingface.co with the account that owns HF_TOKEN`
+        : `HF API error: ${res.status}; ${dataset} is gated, so set HF_TOKEN in .env`,
+    );
+  }
   if (!res.ok) throw new Error(`HF API error: ${res.status}`);
   const json = (await res.json()) as { rows: { row: Record<string, string> }[] };
   return json.rows.map((r) => r.row);
