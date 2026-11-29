@@ -812,20 +812,16 @@
 "english": "Optimizing reproductive efficiency depends upon the successful completion of the following events:"
 },
 {
-"kikuyu": "(1) Mori no mūhaka yonanie mogarūrūku ma mwīrī mbere ya gwītia ndūme",
-"english": "(1) a heifer must reach puberty before the start of the breeding season"
+"kikuyu": "Mori no mūhaka yonanie mogarūrūku ma mwīrī mbere ya gwītia ndūme",
+"english": "a heifer must reach puberty before the start of the breeding season"
 },
 {
-"kikuyu": "(2) Kūgīa ihu kīambīrīria-inī kīa ihinda ria gūcirithania",
-"english": "(2) conceive early in the breeding season"
+"kikuyu": "Kūgīa ihu kīambīrīria-inī kīa ihinda ria gūcirithania",
+"english": "conceive early in the breeding season"
 },
 {
-"kikuyu": "(3) Gūciara ītegūteīthio",
-"english": "(3) calve unassisted"
-},
-{
-"kikuyu": "(4) Njaū no muhàka īikare īgikūraga nginya rīrīa īkwendio",
-"english": "(4) the calf must survive to the time it is marketed"
+"kikuyu": "Njaū no muhàka īikare īgikūraga nginya rīrīa īkwendio",
+"english": "the calf must survive to the time it is marketed"
 },
 {
 "kikuyu": "Hihi njīra cia gūciarithia ng'ombe nī irīkū?",
@@ -836,32 +832,32 @@
 "english": "How do I synchronize estrus cycles for efficient breeding?"
 },
 {
-"kikuyu": "2). Ūhūthīri wa ndegwa iria irī wathi mūnene.",
-"english": "2) Use of proven sires with high accuracy."
+"kikuyu": ". Ūhūthīri wa ndegwa iria irī wathi mūnene.",
+"english": "Use of proven sires with high accuracy."
 },
 {
-"kikuyu": "3). Arīmi nīmari ūhoti wa kūmenya ndegwa iria mekūhūthīra kūhe ng'ombe mbegū.",
-"english": "3) Producers have the ability to mate specific sites to individual cows."
+"kikuyu": ". Arīmi nīmari ūhoti wa kūmenya ndegwa iria mekūhūthīra kūhe ng'ombe mbegū.",
+"english": "Producers have the ability to mate specific sites to individual cows."
 },
 {
-"kikuyu": "4). Kūhūthīra mbegū cia AI nī kūhotithagia arīmi kūnyihia ndegwa mīgūnda-inī yao.",
-"english": "4) AI provides an opportunity to reduce the number of herd bulls needed in cattle operation."
+"kikuyu": ". Kūhūthīra mbegū cia AI nī kūhotithagia arīmi kūnyihia ndegwa mīgūnda-inī yao.",
+"english": "AI provides an opportunity to reduce the number of herd bulls needed in cattle operation."
 },
 {
 "kikuyu": "Kūnyihanyihia ndegwa nī kūnyihanyihagia ngarama ici.",
 "english": "Reducing the need for herd sires reduces these maintenance costs."
 },
 {
-"kikuyu": "5). Njaū irī na maūthi na ngumo njega.",
-"english": "5) Improved genetics of offspring."
+"kikuyu": ". Njaū irī na maūthi na ngumo njega.",
+"english": "Improved genetics of offspring."
 },
 {
 "kikuyu": "Thutha ūcio, mori icio nīicokaga ikarerwo nīgwo ikūrie rūūru rūu.",
 "english": "These offspring are later maintained in the herd as replacement females and will transmit improved genetics to their offspring."
 },
 {
-"kikuyu": "6). Ngo'mbe nyingī gūkorwo nīiraciara thīinī wa rūūru.",
-"english": "6) Improved reproductive performance of the cow herd."
+"kikuyu": ". Ngo'mbe nyingī gūkorwo nīiraciara thīinī wa rūūru.",
+"english": "Improved reproductive performance of the cow herd."
 },
 {
 "kikuyu": "Nī maūndū marīkū maroragwo rīrīa tūkūhe ng'ombe cia iria irio?",
@@ -4108,28 +4104,28 @@
 "english": "How to produce tissue culture banana plantlets"
 },
 {
-"kikuyu": "2. ūkīhūthīra icembe kana banga, tīgīthūkanīa thuna iria irendeka na mūramba",
-"english": "2. Using either a hoe or a panga, separate the sucker (‘ex-plant’) from the mother plant."
+"kikuyu": "ūkīhūthīra icembe kana banga, tīgīthūkanīa thuna iria irendeka na mūramba",
+"english": "Using either a hoe or a panga, separate the sucker (‘ex-plant’) from the mother plant."
 },
 {
-"kikuyu": "3. Thambia thuna ukīruta tīīri na ūtīnie mīrī nīgūo corms cioneke.",
-"english": "3. Clean the sucker by removing soil and cutting off the roots to expose the corm."
+"kikuyu": "Thambia thuna ukīruta tīīri na ūtīnie mīrī nīgūo corms cioneke.",
+"english": "Clean the sucker by removing soil and cutting off the roots to expose the corm."
 },
 {
-"kikuyu": "5. Thambia thuna nīguo weherie ndoro na gīko kīngī.",
-"english": "5. Wash the sucker under tap water to remove mud and other debris."
+"kikuyu": "Thambia thuna nīguo weherie ndoro na gīko kīngī.",
+"english": "Wash the sucker under tap water to remove mud and other debris."
 },
 {
 "kikuyu": "Menyerera ndūkarenge mūthia wa thuna",
 "english": "Be careful to avoid cutting through the apex."
 },
 {
-"kikuyu": "7. iga mūmera ūcio wa mbere wagūciarithania thīīni wa tūmīkebe",
-"english": "7. The ex-plant is placed directly on a multiplication-inducing culture medium in containers."
+"kikuyu": "iga mūmera ūcio wa mbere wagūciarithania thīīni wa tūmīkebe",
+"english": "The ex-plant is placed directly on a multiplication-inducing culture medium in containers."
 },
 {
 "kikuyu": "Thuna ici nacio ikambīrīria gūkūra",
-"english": "9. The shoot tips then start to develop."
+"english": "The shoot tips then start to develop."
 },
 {
 "kikuyu": "Thutha wa kūruta mīrī, mīmera īyo noīrutwo laboratory nīguo yūmīrīrie",
@@ -4304,12 +4300,12 @@
 "english": "It needs a prolonged dry period of about three months, followed by rain."
 },
 {
-"kikuyu": "1.Ūrugarī ūceragīra 15⁰ C nginya 30⁰C.",
+"kikuyu": "Ūrugarī ūceragīra 15⁰ C nginya 30⁰C.",
 "english": "Temperature range – 15º C to 30º C"
 },
 {
-"kikuyu": "4. matūūra - kuuma 0 nginya mita 1500 igūrū ria iria",
-"english": "4. Altitude- 0-1500m above sea level"
+"kikuyu": "matūūra - kuuma 0 nginya mita 1500 igūrū ria iria",
+"english": "Altitude- 0-1500m above sea level"
 },
 {
 "kikuyu": "Hihi nī maūndū marīkū magīrīire ūkūria-inī wa maembe?",
@@ -4812,8 +4808,8 @@
 "english": "How do you identify mature fruits?"
 },
 {
-"kikuyu": "3. Ngogoyo ya iembe-Ngogoyo īcenjagia kuuma rangi mwerū nginya rangi wa kīrimū.",
-"english": "3. Fruit pulp - pulp color change from white to light creamy yellow."
+"kikuyu": "Ngogoyo ya iembe-Ngogoyo īcenjagia kuuma rangi mwerū nginya rangi wa kīrimū.",
+"english": "Fruit pulp - pulp color change from white to light creamy yellow."
 },
 {
 "kikuyu": "Maembe makūraga na ihinda rīigana atīa?",
@@ -6328,8 +6324,8 @@
 "english": "Ants use the aphids to gain access to nutrients from the plants."
 },
 {
-"kikuyu": "2. Ndūkahūthīre bataraitha īna nitrogen nyingī",
-"english": "2. Avoid using heavy doses of highly soluble nitrogen fertilizers."
+"kikuyu": "Ndūkahūthīre bataraitha īna nitrogen nyingī",
+"english": "Avoid using heavy doses of highly soluble nitrogen fertilizers."
 },
 {
 "kikuyu": "Tūtambi mūthemba wa ūme twendete mathangū marīa mena maaī maingī",
@@ -6340,24 +6336,24 @@
 "english": "Practice split application: during seedling and flowering stage."
 },
 {
-"kikuyu": "3. Handanīria mboga na indo ta gītungūru,saumu, spider plant na ndania",
-"english": "3. Intercrop with onion, garlic, spider plant, coriander."
+"kikuyu": "Handanīria mboga na indo ta gītungūru,saumu, spider plant na ndania",
+"english": "Intercrop with onion, garlic, spider plant, coriander."
 },
 {
-"kikuyu": "5. Handa mbegū mūgūnda-inī mūnoru nīgūo ūkūre ūrī na hinya.",
-"english": "5. Plant in a well prepared fertile seedbed to promote crop vigour."
+"kikuyu": "Handa mbegū mūgūnda-inī mūnoru nīgūo ūkūre ūrī na hinya.",
+"english": "Plant in a well prepared fertile seedbed to promote crop vigour."
 },
 {
-"kikuyu": "6. Theria mūgūnda na mīmera yoothe īngīhitha tūtambi",
-"english": "6. Keep the fields free of weeds and alternative hosts such as wild mustards."
+"kikuyu": "Theria mūgūnda na mīmera yoothe īngīhitha tūtambi",
+"english": "Keep the fields free of weeds and alternative hosts such as wild mustards."
 },
 {
-"kikuyu": "7. Tigīrīra atī mūgūnda waku wīna īndo īria ciingataga tūtambi",
-"english": "7. Manage the field to favour natural enemies such as lady bird beetles, hover flies and Aphids."
+"kikuyu": "Tigīrīra atī mūgūnda waku wīna īndo īria ciingataga tūtambi",
+"english": "Manage the field to favour natural enemies such as lady bird beetles, hover flies and Aphids."
 },
 {
-"kikuyu": "10. Itirīria mboga maaī ūkīhūthīra jeti nīgetha ūme wūitike.",
-"english": "10.Use overhead irrigation to knock aphids off the leaves."
+"kikuyu": "Itirīria mboga maaī ūkīhūthīra jeti nīgetha ūme wūitike.",
+"english": "Use overhead irrigation to knock aphids off the leaves."
 },
 {
 "kikuyu": "Nī rī njagīrīirwo gūkorwo ngīthaitīra tūtambi",

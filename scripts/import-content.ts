@@ -92,6 +92,8 @@ Correct English translation: "${tgt}"
 
 Generate exactly 3 plausible but WRONG English translations as multiple-choice distractors.
 They should be believable mistakes — wrong meaning but grammatically natural English.
+Each one must clearly change the meaning (a different subject, action, object or detail).
+Never write a paraphrase or synonym of the correct translation.
 Output ONLY a valid JSON array with exactly 3 strings: ["wrong1","wrong2","wrong3"]`;
 
   try {
