@@ -1,12 +1,12 @@
 /**
  * Generates new AI-authored practice lessons for any unit, across any active
  * language, that's below its targetLessonCount. Source sentences come from real
- * HuggingFace parallel-text datasets — Ollama only writes the wrong-answer
- * distractors, never the sentences themselves. Writes directly to the DB.
+ * parallel-text datasets — Ollama only writes the wrong-answer distractors,
+ * never the sentences themselves. Writes directly to the DB.
  *
- * Sources:
- *   kikuyu: DigiGreen/KikuyuEnglish_translation (CC BY 4.0)
- *   luo/luhya/kamba: thinkKenya/kenyan-low-resource-language-data (CC BY 4.0)
+ * Sources (see DATASETS below):
+ *   kikuyu: DigiGreen/KikuyuEnglish_translation (CC BY 4.0), stored in scripts/data/kikuyu-english.json
+ *   luo/luhya/kamba: none with English at the moment, so their units are skipped
  *
  * Usage: npx tsx scripts/import-content.ts [--dry-run] [--language kikuyu] [--max N]
  */
@@ -22,11 +22,19 @@ const languageFilter = args[args.indexOf("--language") + 1]; // optional; loops 
 const MAX_TOTAL_PER_RUN = Number(args[args.indexOf("--max") + 1] ?? (process.env.CONTENT_GEN_MAX_TOTAL_PER_RUN ?? 3));
 const EXERCISES_PER_LESSON = 6;
 
-const DATASETS: Record<string, { dataset: string; config: string; srcField: string; tgtField: string }> = {
-  kikuyu: { dataset: "DigiGreen/KikuyuEnglish_translation", config: "default", srcField: "source", tgtField: "target" },
-  luo: { dataset: "thinkKenya/kenyan-low-resource-language-data", config: "dholuo_swahili", srcField: "source", tgtField: "target" },
-  luhya: { dataset: "thinkKenya/kenyan-low-resource-language-data", config: "lubukusu_swahili", srcField: "source", tgtField: "target" },
-  kamba: { dataset: "thinkKenya/kenyan-low-resource-language-data", config: "default", srcField: "source", tgtField: "target" },
+type Source =
+  | { kind: "local"; file: string }
+  | { kind: "hf"; dataset: string; config: string; srcField: string; tgtField: string };
+
+// Sources must pair the language with ENGLISH (the exercise asks for the English meaning).
+// - kikuyu: DigiGreen/KikuyuEnglish_translation (CC BY 4.0). It is a single .xlsx that the HF rows API
+//   cannot read, so its pairs were converted once into scripts/data/kikuyu-english.json (Kikuyu side
+//   3-12 words, English/Kikuyu word ratio 0.5-2 to drop misaligned rows).
+// - luo / luhya / kamba: no English source right now. thinkKenya/kenyan-low-resource-language-data was
+//   restructured and now only pairs Luo, Kalenjin and Taita with Swahili (configs luo_swa, kln_swa,
+//   dav_swa); it is gated, so an "hf" source would also need HF_TOKEN.
+const DATASETS: Record<string, Source> = {
+  kikuyu: { kind: "local", file: "scripts/data/kikuyu-english.json" },
 };
 
 interface GeneratedExercise {
@@ -52,6 +60,24 @@ async function fetchRows(dataset: string, config: string, offset: number, length
   if (!res.ok) throw new Error(`HF API error: ${res.status}`);
   const json = (await res.json()) as { rows: { row: Record<string, string> }[] };
   return json.rows.map((r) => r.row);
+}
+
+const localPairs = new Map<string, { src: string; tgt: string }[]>();
+
+/** A random sample of sentence pairs (src = the dialect, tgt = English) from a source. */
+async function samplePairs(info: Source, count: number): Promise<{ src: string; tgt: string }[]> {
+  if (info.kind === "local") {
+    if (!localPairs.has(info.file)) {
+      const rows = JSON.parse(fs.readFileSync(info.file, "utf8")) as { kikuyu: string; english: string }[];
+      localPairs.set(info.file, rows.map((r) => ({ src: r.kikuyu, tgt: r.english })));
+    }
+    return shuffle(localPairs.get(info.file)!).slice(0, count);
+  }
+  // Random offset so repeated runs sample different parts of the dataset instead
+  // of always re-fetching the same rows (most of which get filtered out anyway).
+  const offset = Math.floor(Math.random() * 2000);
+  const rows = await fetchRows(info.dataset, info.config, offset, count);
+  return rows.map((r) => ({ src: r[info.srcField] ?? "", tgt: r[info.tgtField] ?? "" }));
 }
 
 function isUsable(src: string, tgt: string): boolean {
@@ -106,21 +132,16 @@ async function buildLessonExercises(languageSlug: string, existingPrompts: Set<s
   const info = DATASETS[languageSlug];
   if (!info) return null;
 
-  // Random offset so repeated runs sample different parts of the dataset instead
-  // of always re-fetching the same rows (most of which get filtered out anyway).
-  const offset = Math.floor(Math.random() * 2000);
-  const rows = await fetchRows(info.dataset, info.config, offset, EXERCISES_PER_LESSON * 6);
-  const usable = rows
-    .filter((r) => isUsable(r[info.srcField] ?? "", r[info.tgtField] ?? ""))
-    .filter((r) => !existingPrompts.has(r[info.srcField]))
+  const usable = (await samplePairs(info, EXERCISES_PER_LESSON * 6))
+    .filter((p) => isUsable(p.src, p.tgt))
+    .filter((p) => !existingPrompts.has(p.src))
     .slice(0, EXERCISES_PER_LESSON);
 
   if (usable.length < 3) return null; // not enough fresh material this run
 
   const exercises: GeneratedExercise[] = [];
   for (let i = 0; i < usable.length; i++) {
-    const src = usable[i][info.srcField];
-    const tgt = usable[i][info.tgtField];
+    const { src, tgt } = usable[i];
     const distractors = await generateDistractors(src, tgt, languageSlug);
     if (distractors.length < 3) continue;
 
@@ -198,6 +219,9 @@ async function run() {
 
   const underStocked = units.filter((u) => u._count.lessons < u.targetLessonCount && DATASETS[u.language.slug]);
   console.log(`Found ${underStocked.length} units below target lesson count`);
+  const noSource = [...new Set(units.filter((u) => u._count.lessons < u.targetLessonCount && !DATASETS[u.language.slug])
+    .map((u) => u.language.name))];
+  if (noSource.length) console.log(`  Skipped (no English sentence source yet): ${noSource.join(", ")}`);
 
   let created = 0;
   const errors: string[] = [];
