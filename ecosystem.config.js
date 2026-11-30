@@ -17,6 +17,17 @@ module.exports = {
       watch: false,
       env: { NODE_ENV: "production" },
     },
+    {
+      // A lesson by email twice a week: Tuesday and Friday 04:00 UTC (07:00 Nairobi).
+      name: "lesson-email",
+      script: "node_modules/.bin/tsx",
+      args: "scripts/send-lesson-email.ts",
+      cwd: "/home/admin/apps/local-dialect",
+      cron_restart: "0 4 * * 2,5",
+      autorestart: false,
+      watch: false,
+      env: { NODE_ENV: "production" },
+    },
     // Content workers run inside the server's shared 22:00-06:00 UTC Ollama
     // off-peak window. Minutes are chosen to avoid the `learn`/`port`/
     // `publisher-site` cron jobs already scheduled in that same window

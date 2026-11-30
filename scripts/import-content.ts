@@ -6,7 +6,8 @@
  *
  * Sources (see DATASETS below):
  *   kikuyu: DigiGreen/KikuyuEnglish_translation (CC BY 4.0), stored in scripts/data/kikuyu-english.json
- *   luo/luhya/kamba: none with English at the moment, so their units are skipped
+ *   luo: thinkKenya/kenyan-low-resource-language-data luo_swa (CC BY 4.0) — answers are in Swahili
+ *   luhya/kamba: no source at the moment, so their units are skipped
  *
  * Usage: npx tsx scripts/import-content.ts [--dry-run] [--language kikuyu] [--max N]
  */
@@ -22,19 +23,22 @@ const languageFilter = args[args.indexOf("--language") + 1]; // optional; loops 
 const MAX_TOTAL_PER_RUN = Number(args[args.indexOf("--max") + 1] ?? (process.env.CONTENT_GEN_MAX_TOTAL_PER_RUN ?? 3));
 const EXERCISES_PER_LESSON = 6;
 
+// answer: the language of the correct option (the exercise asks what the sentence means in it).
 type Source =
-  | { kind: "local"; file: string }
-  | { kind: "hf"; dataset: string; config: string; srcField: string; tgtField: string };
+  | { kind: "local"; file: string; answer: "English" | "Swahili" }
+  | { kind: "hf"; dataset: string; config: string; srcField: string; tgtField: string; rows: number;
+      answer: "English" | "Swahili" };
 
-// Sources must pair the language with ENGLISH (the exercise asks for the English meaning).
 // - kikuyu: DigiGreen/KikuyuEnglish_translation (CC BY 4.0). It is a single .xlsx that the HF rows API
 //   cannot read, so its pairs were converted once into scripts/data/kikuyu-english.json (Kikuyu side
 //   3-12 words, English/Kikuyu word ratio 0.5-2 to drop misaligned rows).
-// - luo / luhya / kamba: no English source right now. thinkKenya/kenyan-low-resource-language-data was
-//   restructured and now only pairs Luo, Kalenjin and Taita with Swahili (configs luo_swa, kln_swa,
-//   dav_swa); it is gated, so an "hf" source would also need HF_TOKEN.
+// - luo: thinkKenya/kenyan-low-resource-language-data (CC BY 4.0, gated: needs HF_TOKEN), config luo_swa.
+//   It pairs Luo with SWAHILI, so Luo lessons ask for the Swahili meaning (agreed 2026-11-30).
+// - luhya / kamba: no source. The same dataset now only has Luo, Kalenjin and Taita (luo_swa, kln_swa, dav_swa).
 const DATASETS: Record<string, Source> = {
-  kikuyu: { kind: "local", file: "scripts/data/kikuyu-english.json" },
+  kikuyu: { kind: "local", file: "scripts/data/kikuyu-english.json", answer: "English" },
+  luo: { kind: "hf", dataset: "thinkKenya/kenyan-low-resource-language-data", config: "luo_swa",
+         srcField: "translation.luo", tgtField: "translation.swa", rows: 23446, answer: "Swahili" },
 };
 
 interface GeneratedExercise {
@@ -58,13 +62,19 @@ async function fetchRows(dataset: string, config: string, offset: number, length
     );
   }
   if (!res.ok) throw new Error(`HF API error: ${res.status}`);
-  const json = (await res.json()) as { rows: { row: Record<string, string> }[] };
+  const json = (await res.json()) as { rows: { row: Record<string, unknown> }[] };
   return json.rows.map((r) => r.row);
+}
+
+/** Read a dotted path such as "translation.luo" from a dataset row. */
+function pick(row: Record<string, unknown>, path: string): string {
+  const value = path.split(".").reduce<unknown>((v, key) => (v as Record<string, unknown> | undefined)?.[key], row);
+  return typeof value === "string" ? value : "";
 }
 
 const localPairs = new Map<string, { src: string; tgt: string }[]>();
 
-/** A random sample of sentence pairs (src = the dialect, tgt = English) from a source. */
+/** A random sample of sentence pairs (src = the dialect, tgt = the answer language) from a source. */
 async function samplePairs(info: Source, count: number): Promise<{ src: string; tgt: string }[]> {
   if (info.kind === "local") {
     if (!localPairs.has(info.file)) {
@@ -75,9 +85,9 @@ async function samplePairs(info: Source, count: number): Promise<{ src: string; 
   }
   // Random offset so repeated runs sample different parts of the dataset instead
   // of always re-fetching the same rows (most of which get filtered out anyway).
-  const offset = Math.floor(Math.random() * 2000);
+  const offset = Math.floor(Math.random() * Math.max(1, info.rows - count));
   const rows = await fetchRows(info.dataset, info.config, offset, count);
-  return rows.map((r) => ({ src: r[info.srcField] ?? "", tgt: r[info.tgtField] ?? "" }));
+  return rows.map((r) => ({ src: pick(r, info.srcField), tgt: pick(r, info.tgtField) }));
 }
 
 function isUsable(src: string, tgt: string): boolean {
@@ -85,13 +95,13 @@ function isUsable(src: string, tgt: string): boolean {
   return words.length >= 3 && words.length <= 12 && !/[<>{}[\]\\]/.test(src) && tgt.length > 3;
 }
 
-async function generateDistractors(src: string, tgt: string, lang: string): Promise<string[]> {
+async function generateDistractors(src: string, tgt: string, lang: string, answer: string): Promise<string[]> {
   const prompt = `Given this sentence pair:
 ${lang} source: "${src}"
-Correct English translation: "${tgt}"
+Correct ${answer} translation: "${tgt}"
 
-Generate exactly 3 plausible but WRONG English translations as multiple-choice distractors.
-They should be believable mistakes — wrong meaning but grammatically natural English.
+Generate exactly 3 plausible but WRONG ${answer} translations as multiple-choice distractors.
+They should be believable mistakes — wrong meaning but grammatically natural ${answer}.
 Each one must clearly change the meaning (a different subject, action, object or detail).
 Never write a paraphrase or synonym of the correct translation.
 Output ONLY a valid JSON array with exactly 3 strings: ["wrong1","wrong2","wrong3"]`;
@@ -144,7 +154,7 @@ async function buildLessonExercises(languageSlug: string, existingPrompts: Set<s
   const exercises: GeneratedExercise[] = [];
   for (let i = 0; i < usable.length; i++) {
     const { src, tgt } = usable[i];
-    const distractors = await generateDistractors(src, tgt, languageSlug);
+    const distractors = await generateDistractors(src, tgt, languageSlug, info.answer);
     if (distractors.length < 3) continue;
 
     const options = shuffle([
@@ -155,7 +165,7 @@ async function buildLessonExercises(languageSlug: string, existingPrompts: Set<s
     exercises.push({
       type: "MULTIPLE_CHOICE_TRANSLATE" as ExerciseType,
       sortOrder: exercises.length + 1,
-      data: { prompt: src, instruction: "What does this mean?", options },
+      data: { prompt: src, instruction: info.answer === "English" ? "What does this mean?" : `What does this mean in ${info.answer}?`, options },
     });
   }
 
@@ -223,7 +233,7 @@ async function run() {
   console.log(`Found ${underStocked.length} units below target lesson count`);
   const noSource = [...new Set(units.filter((u) => u._count.lessons < u.targetLessonCount && !DATASETS[u.language.slug])
     .map((u) => u.language.name))];
-  if (noSource.length) console.log(`  Skipped (no English sentence source yet): ${noSource.join(", ")}`);
+  if (noSource.length) console.log(`  Skipped (no sentence source yet): ${noSource.join(", ")}`);
 
   let created = 0;
   const errors: string[] = [];
