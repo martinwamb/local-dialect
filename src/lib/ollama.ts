@@ -1,9 +1,11 @@
 const OLLAMA_BASE = "http://127.0.0.1:11434";
-const OLLAMA_TIMEOUT_MS = 60_000;
+// 60 s suits the web app. The nightly workers raise it with OLLAMA_TIMEOUT_MS: the shared model only
+// partly fits the 6 GB GPU, so a call can take minutes while the video pipeline is rendering.
+const timeoutMs = () => Number(process.env.OLLAMA_TIMEOUT_MS) || 60_000;
 
 async function callOllama(prompt: string, model: string): Promise<string> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), OLLAMA_TIMEOUT_MS);
+  const timeout = setTimeout(() => controller.abort(), timeoutMs());
   try {
     const res = await fetch(`${OLLAMA_BASE}/api/generate`, {
       method: "POST",

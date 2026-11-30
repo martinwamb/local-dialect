@@ -11,6 +11,9 @@
  *
  * Usage: npx tsx scripts/import-content.ts [--dry-run] [--language kikuyu] [--max N]
  */
+// Batch run: give each Ollama call up to 4 minutes (under Node fetch's 5-minute header limit).
+process.env.OLLAMA_TIMEOUT_MS ??= String(4 * 60_000);
+
 import { db } from "./lib/db";
 import { askQwen } from "../src/lib/ollama";
 import { ExerciseType, type Prisma } from "../src/generated/prisma/client";

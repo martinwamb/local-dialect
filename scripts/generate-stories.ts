@@ -8,6 +8,9 @@
  *
  * Requires: Ollama running at 127.0.0.1:11434 with qwen3:14b loaded.
  */
+// Batch run: give each Ollama call up to 4 minutes (under Node fetch's 5-minute header limit).
+process.env.OLLAMA_TIMEOUT_MS ??= String(4 * 60_000);
+
 import { db } from "./lib/db";
 import { askQwen } from "../src/lib/ollama";
 import { searchPhoto } from "../src/lib/media/pexels";
