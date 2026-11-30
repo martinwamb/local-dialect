@@ -72,7 +72,7 @@ async function fetchRows(dataset: string, config: string, offset: number, length
 /** Read a dotted path such as "translation.luo" from a dataset row. */
 function pick(row: Record<string, unknown>, path: string): string {
   const value = path.split(".").reduce<unknown>((v, key) => (v as Record<string, unknown> | undefined)?.[key], row);
-  return typeof value === "string" ? value : "";
+  return typeof value === "string" ? value.trim() : "";  // the luo_swa answers carry trailing spaces
 }
 
 const localPairs = new Map<string, { src: string; tgt: string }[]>();
