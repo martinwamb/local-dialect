@@ -10,7 +10,7 @@
  *   --dry-run      write each email to /tmp/lesson-email-<userId>.html instead of sending
  *   --only-admins  only users whose email is in ADMIN_EMAILS, and nothing is logged, so a test
  *                  send doesn't move their course on or block the next scheduled email
- *   --force        ignore the "already sent in the last 2 days" guard
+ *   --force        send even if it isn't Tuesday/Friday or one was sent in the last 2 days
  */
 import dotenv from "dotenv";
 dotenv.config({ path: ".env" });
@@ -75,6 +75,12 @@ function introText(introContent: unknown): string | undefined {
 }
 
 async function main() {
+  // PM2 also runs a cron app once when it is registered: only real sends on lesson days.
+  const lessonDay = [2, 5].includes(new Date().getUTCDay());
+  if (!lessonDay && !DRY_RUN && !ONLY_ADMINS && !FORCE) {
+    console.log("Not a lesson day (Tuesday/Friday UTC); nothing sent.");
+    return;
+  }
   const twoDaysAgo = new Date(Date.now() - 2 * 24 * 3600 * 1000);
   const admins = (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
   if (ONLY_ADMINS && admins.length === 0) throw new Error("--only-admins needs ADMIN_EMAILS");
