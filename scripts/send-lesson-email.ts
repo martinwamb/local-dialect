@@ -117,10 +117,16 @@ async function main() {
       ?? course.find((l) => !done.has(l.id));
     if (!lesson) { console.log(`  ${user.id}: course finished, nothing to send`); skipped++; continue; }
 
+    // Exercises often test the same word both ways ("ĩmwe = One", "1 = ĩmwe"): keep each word once.
     const seen = new Set<string>();
     const phrases = lesson.exercises
       .flatMap((e) => phrasesFrom(e.type, (e.data ?? {}) as Json))
-      .filter((p) => p.phrase && !seen.has(p.phrase) && seen.add(p.phrase))
+      .filter((p) => {
+        const keys = [p.phrase, p.meaning].map((k) => k.trim().toLowerCase());
+        if (!p.phrase || keys.some((k) => seen.has(k))) return false;
+        keys.forEach((k) => seen.add(k));
+        return true;
+      })
       .slice(0, MAX_PHRASES);
 
     const { subject, html, text } = buildLessonEmail({
